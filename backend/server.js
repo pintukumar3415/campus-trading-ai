@@ -74,6 +74,17 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Disable legacy maintenance/debug endpoints on the public server.
+// Scheduled internal jobs remain available; clients cannot invoke these operations.
+app.use([
+  '/api/portfolio/force-daily-reset',
+  '/api/portfolio/recalculate-daily-profits',
+  '/api/earnings/force-update-db',
+  '/api/earnings/add-user',
+  '/api/earnings/update',
+  '/api/stocks/debug/raw-api'
+], (_req, res) => res.status(404).json({ message: 'Route not found' }));
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/portfolio', portfolioRoutes);
