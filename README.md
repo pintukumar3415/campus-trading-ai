@@ -1,2 +1,424 @@
-# campus-trading-ai
-AI-enhanced educational paper trading platform with portfolio analytics and Gemini learning assistant.
+# Campus Trading AI
+
+A comprehensive full-stack paper trading application designed for educational purposes, allowing users to simulate real stock trading with live market data, portfolio management, and competitive leaderboards.
+
+## AI Learning Lab
+
+Open the Portfolio page to explore read-only paper-trading analytics: valued holdings, unrealized P/L, return, concentration and allocation. Missing quotes are excluded and quotes older than one hour (or undated) are flagged. Metrics describe priced holdings, not total account equity.
+
+The optional Gemini tutor supports three modes: portfolio explanation, pasted-headline sentiment and trading concepts. The browser requests consent before transmitting a question and, for portfolio mode, aggregate simulation metrics. No identity, individual holdings or order history are sent by the tutor. AI endpoints require JWT authentication and use in-memory per-user and global request limits. No AI orders, price forecasts, live news fetching or personalized investment recommendations are implemented.
+
+### Enable AI locally or on Render
+
+Set the following server environment variables alongside the existing MongoDB and JWT settings:
+
+```env
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+Use a model available to your Gemini API project; change GEMINI_MODEL if necessary. Never use a VITE_ prefix for the key. Without configured variables, the analytics still work and AI requests are disabled. Re-deploy the backend and frontend after setting the backend environment.
+
+API: authenticated GET /api/insights/portfolio and POST /api/insights/explain (mode, question, consent). Run the offline unit tests from backend with:
+
+```sh
+node --test tests/portfolioInsights.test.js
+```
+
+Educational paper trading only. Generated explanations may be inaccurate. No real money or automatic trading.
+
+## ✨ Features
+
+### 🔐 Authentication & User Management
+
+- **Secure Registration/Login**: JWT-based authentication with bcrypt password hashing
+- **User Profiles**: Complete user information with mobile numbers, date of birth, and gender
+- **Session Management**: Persistent login with secure token handling
+
+### 📊 Real-time Market Data
+
+- **Live Stock Prices**: Real-time data from external APIs with automatic updates
+- **Market Ticker**: Animated scrolling ticker with customizable restart time (default: 20 minutes)
+- **Stock Search**: Advanced search functionality with symbol and company name lookup
+- **Top Movers**: Live tracking of gainers and losers
+- **Most Traded**: Popular stocks with volume data
+
+### 💼 Portfolio Management
+
+- **Holdings Dashboard**: Complete portfolio overview with current values
+- **Transaction History**: Detailed record of all buy/sell transactions
+- **Performance Tracking**: Real-time P&L calculations and performance metrics
+- **Watchlist**: Personal stock watchlist with price alerts
+- **Daily/Monthly/Overall Returns**: Comprehensive profit tracking
+
+### 🏆 Competitive Features
+
+- **Leaderboard System**: Daily, monthly, and overall rankings
+- **User Rankings**: Individual performance tracking
+- **Profit Calculations**: Automated daily and monthly profit updates
+- **Cron Jobs**: Scheduled resets for daily and monthly competitions
+
+### 📱 Responsive Design
+
+- **Mobile-First**: Optimized for all device sizes
+- **Modern UI**: Clean, intuitive interface with TailwindCSS
+- **Dark/Light Theme**: Adaptive theming support
+- **Mobile Search**: Dedicated mobile search functionality
+
+## 🛠️ Tech Stack
+
+### Frontend
+
+- **React 18** with TypeScript
+- **Vite** for fast development and building
+- **TailwindCSS** for styling
+- **React Router** for navigation
+- **Axios** for API communication
+- **Recharts** for data visualization
+- **Lucide React** for icons
+
+### Backend
+
+- **Node.js** with Express.js
+- **MongoDB** with Mongoose ODM
+- **JWT** for authentication
+- **bcrypt** for password hashing
+- **CORS** for cross-origin requests
+- **Helmet** for security
+- **Morgan** for logging
+- **Node-cron** for scheduled tasks
+
+### Database Models
+
+- **User**: User profiles and authentication
+- **Portfolio**: Stock holdings and transactions
+- **Order**: Trading orders and history
+- **Leaderboard**: Competitive rankings
+- **DailyProfit**: Daily profit tracking
+- **Earnings**: Comprehensive earnings system
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Node.js** (v18 or higher)
+- **MongoDB** (local or Atlas)
+- **Git**
+
+### Installation
+
+1. **Clone the repository**
+
+```bash
+git clone <repository-url>
+cd campus-trading
+```
+
+2. **Install dependencies**
+
+```bash
+# Install backend dependencies
+cd backend
+npm install
+
+# Install frontend dependencies
+cd ../frontend
+npm install
+```
+
+3. **Set up environment variables**
+
+Create `backend/.env`:
+
+```env
+PORT=4000
+MONGO_URI=mongodb+srv://username:password@cluster.example.mongodb.net/campus_trading_ai
+JWT_SECRET=replace_with_a_new_random_secret
+NODE_ENV=development
+```
+
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:4000
+```
+
+4. **Start MongoDB**
+
+```bash
+# For local MongoDB
+mongod --dbpath /usr/local/var/mongodb
+
+# Or use MongoDB Atlas (cloud)
+```
+
+5. **Start the application**
+
+**Backend:**
+
+```bash
+cd backend
+npm start
+```
+
+**Frontend:**
+
+```bash
+cd frontend
+npm run dev
+```
+
+6. **Access the application**
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:4000
+- **Health Check**: http://localhost:4000/health
+
+## 📁 Project Structure
+
+```
+campus-trading/
+├── backend/
+│   ├── controllers/          # Request handlers
+│   │   ├── authController.js
+│   │   ├── portfolioController.js
+│   │   ├── stockController.js
+│   │   └── leaderboardController.js
+│   ├── models/              # Database models
+│   │   ├── User.js
+│   │   ├── Portfolio.js
+│   │   ├── Order.js
+│   │   └── Leaderboard.js
+│   ├── routes/              # API routes
+│   │   ├── authRoutes.js
+│   │   ├── portfolioRoutes.js
+│   │   ├── stockRoutes.js
+│   │   └── leaderboardRoutes.js
+│   ├── services/            # Business logic
+│   │   ├── StockCache.js
+│   │   ├── portfolioService.js
+│   │   └── DailyProfitService.js
+│   ├── utils/               # Utility functions
+│   │   ├── response.js
+│   │   ├── validation.js
+│   │   └── timeUtils.js
+│   ├── server.js            # Main server file
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/      # React components
+│   │   │   ├── Dashboard/
+│   │   │   ├── Portfolio/
+│   │   │   └── WatchList/
+│   │   ├── pages/           # Page components
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── Portfolio.tsx
+│   │   │   └── Watchlist.tsx
+│   │   ├── hooks/           # Custom hooks
+│   │   ├── services/        # API services
+│   │   ├── contexts/        # React contexts
+│   │   └── App.tsx
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.ts
+├── PRODUCTION_READINESS.md  # Production deployment guide
+├── backend/render.yaml       # Render.com deployment config
+├── frontend/netlify.toml    # Netlify deployment config
+└── README.md
+```
+
+## 🔧 API Endpoints
+
+### Authentication
+
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - User login
+- `GET /api/auth/user` - Get current user
+- `PUT /api/auth/change-password` - Change password
+
+### Stock Data
+
+- `GET /api/stocks/all` - Get all stocks
+- `GET /api/stocks/gainers` - Top gainers
+- `GET /api/stocks/losers` - Top losers
+- `GET /api/stocks/search?symbol=SYMBOL` - Search stocks
+
+### Portfolio
+
+- `GET /api/portfolio` - Get user portfolio
+- `POST /api/portfolio/buy` - Buy stocks
+- `POST /api/portfolio/sell` - Sell stocks
+- `GET /api/portfolio/history` - Transaction history
+
+### Leaderboard
+
+- `GET /api/leaderboard?period=day` - Daily leaderboard
+- `GET /api/leaderboard?period=month` - Monthly leaderboard
+- `GET /api/leaderboard?period=overall` - Overall leaderboard
+
+### Orders
+
+- `GET /api/orders` - Get user orders
+- `POST /api/orders` - Create new order
+
+## 🎯 Usage Guide
+
+### 1. Getting Started
+
+1. **Register**: Create a new account with your details
+2. **Login**: Access your trading dashboard
+3. **Explore**: Browse the market and available stocks
+
+### 2. Trading
+
+1. **Search Stocks**: Use the search bar to find stocks
+2. **View Details**: Click on stocks to see detailed information
+3. **Place Orders**: Buy or sell stocks with specified quantities
+4. **Track Performance**: Monitor your portfolio in real-time
+
+### 3. Portfolio Management
+
+1. **View Holdings**: See all your current stock positions
+2. **Check Balance**: Monitor your available cash
+3. **Track Performance**: View daily, monthly, and overall returns
+4. **Transaction History**: Review all your trading activities
+
+### 4. Competition
+
+1. **Leaderboard**: Check your ranking against other users
+2. **Performance Metrics**: Track your profit/loss over time
+3. **Daily/Monthly Resets**: Compete in different time periods
+
+## 🚀 Production Deployment
+
+### Backend (Render.com)
+
+1. Connect your GitHub repository to Render
+2. Use the provided `backend/render.yaml` configuration
+3. Set environment variables in Render dashboard
+4. Deploy automatically on git push
+
+### Frontend (Netlify)
+
+1. Connect your GitHub repository to Netlify
+2. Use the provided `frontend/netlify.toml` configuration
+3. Set build command: `npm run build`
+4. Set publish directory: `dist`
+
+### Environment Variables
+
+**Backend (Production):**
+
+```env
+PORT=4000
+MONGO_URI=mongodb+srv://username:password@cluster.example.mongodb.net/campus_trading_ai
+JWT_SECRET=replace_with_a_new_random_secret
+NODE_ENV=production
+```
+
+**Frontend (Production):**
+
+```env
+VITE_API_URL=https://your-backend-url.onrender.com
+```
+
+## 🔒 Security Features
+
+- **Helmet.js**: HTTP security headers
+- **CORS**: Cross-origin resource sharing configuration
+- **JWT Authentication**: Secure token-based authentication
+- **Password Hashing**: bcrypt for password security
+- **Input Validation**: Comprehensive input sanitization
+- **Rate Limiting**: Protection against brute force attacks
+
+## 📊 Performance Features
+
+- **Stock Caching**: In-memory cache for fast stock data access
+- **Database Indexing**: Optimized MongoDB queries
+- **Code Splitting**: Frontend bundle optimization
+- **Lazy Loading**: Component-based lazy loading
+- **Cron Jobs**: Automated data updates and resets
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **MongoDB Connection Error**
+
+   ```bash
+   # Start MongoDB locally
+   mongod --dbpath /usr/local/var/mongodb
+
+   # Or check Atlas connection string
+   ```
+
+2. **Port Already in Use**
+
+   ```bash
+   # Kill process on port 4000
+   lsof -ti:4000 | xargs kill -9
+   ```
+
+3. **Module Import Errors**
+
+   ```bash
+   # Clear node_modules and reinstall
+   rm -rf node_modules package-lock.json
+   npm install
+   ```
+
+4. **Frontend Build Issues**
+   ```bash
+   # Clear Vite cache
+   rm -rf node_modules/.vite
+   npm run dev
+   ```
+
+### Development Tips
+
+1. **Hot Reload**: Both frontend and backend support hot reload
+2. **Mock Data**: Fallback data when external APIs are unavailable
+3. **Database Reset**: Clear database for fresh start
+4. **API Testing**: Use tools like Postman for API testing
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- **RapidAPI** for stock market data
+- **MongoDB Atlas** for cloud database hosting
+- **Render.com** for backend hosting
+- **Netlify** for frontend hosting
+- **TailwindCSS** for styling framework
+- **React** and **Node.js** communities
+
+## 📞 Support
+
+For support and questions:
+
+- Create an issue in the GitHub repository
+- Check the troubleshooting section above
+- Review the API documentation
+
+---
+
+**Happy Trading! 📈**
+
+
+## Project provenance
+
+This independent repository is a development continuation of [pintukumar3415/campus-trading](https://github.com/pintukumar3415/campus-trading) at [source snapshot ba4ea6d](https://github.com/pintukumar3415/campus-trading/commit/ba4ea6d598ebf1e8ccbde47dce19099f963a8d64). The existing Campus Trading implementation was collaborative; credit remains with its original contributors, including Priyanshu Patel. The AI Learning Lab is an extension to that codebase. This repository starts fresh rather than copying the historical Git log. No live database credentials or environment files were migrated.
+
+### Independent deployment
+
+Use a separate MongoDB database, fresh JWT secret and new Render/Vercel projects if deploying this version. Set `VITE_API_URL` to the new backend API URL. The local frontend defaults to `http://localhost:4000/api`. Configure `CORS_ORIGINS` on the backend with your new frontend origin. Nothing is automatically deployed from GitHub Actions.
